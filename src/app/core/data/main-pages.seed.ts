@@ -1,10 +1,11 @@
 import { ANNOUNCEMENTS_CONTENT } from './announcements.seed';
 import { ABOUT_CONTENT } from './about.seed';
 import { ACADEMICS_CONTENT } from './academics.seed';
-import { ADMISSIONS_CONTENT } from './admissions.seed';
+
 import { CONTACT_CONTENT } from './contact.seed';
 import { FACILITIES_CONTENT } from './facilities.seed';
 import { GALLERY_CONTENT } from './gallery.seed';
+import { SCHOOL_LIFE_CONTENT } from './school-life.seed';
 import { HOME_CONTENT } from './site.seed';
 
 export interface MainPageSeed {
@@ -22,9 +23,10 @@ export const MAIN_PAGES: readonly MainPageSeed[] = [
   { slug: 'home', title: 'Home', content: HOME_CONTENT },
   { slug: 'about', title: 'About Us', content: ABOUT_CONTENT },
   { slug: 'academics', title: 'Academics', content: ACADEMICS_CONTENT },
-  { slug: 'admissions', title: 'Admissions', content: ADMISSIONS_CONTENT },
+
   { slug: 'contact', title: 'Contact Us', content: CONTACT_CONTENT },
   { slug: 'facilities', title: 'Facilities', content: FACILITIES_CONTENT },
+  { slug: 'school-life', title: 'School Life', content: SCHOOL_LIFE_CONTENT },
   { slug: 'gallery', title: 'Gallery', content: GALLERY_CONTENT },
   { slug: 'announcements', title: 'Announcements', content: ANNOUNCEMENTS_CONTENT },
 ];

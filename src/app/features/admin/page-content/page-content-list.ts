@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { UiIcon } from '../../../shared/components/ui-icon/ui-icon';
 import { CONTENT_PAGES } from '../../../core/data/content-pages.seed';
 import { MAIN_PAGES } from '../../../core/data/main-pages.seed';
 import {
@@ -19,6 +20,16 @@ import type { PageContentRecord } from '../../../core/models/supabase.model';
 import { ContentService } from '../../../core/services/content.service';
 
 const SCROLL_STORAGE_KEY = 'admin-page-content:scroll';
+
+/** Superseded slugs whose old records must not resurface as custom rows. */
+const RETIRED_SLUGS: ReadonlySet<string> = new Set([
+  'events',
+  'admissions',
+  'admissions-process',
+  'admissions-required-documents',
+  'admissions-enquiry',
+  'admissions-faqs',
+]);
 
 interface PageContentRow {
   readonly slug: string;
@@ -33,7 +44,7 @@ interface PageContentRow {
 
 @Component({
   selector: 'app-page-content-list',
-  imports: [RouterLink],
+  imports: [RouterLink, UiIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './page-content-list.scss',
   templateUrl: './page-content-list.html',
@@ -48,6 +59,7 @@ export class PageContentList implements OnInit {
   protected readonly rows = signal<PageContentRow[]>([]);
   protected readonly search = signal('');
 
+  protected readonly openGroups = signal<Set<string>>(new Set());
   protected readonly deleteTarget = signal<PageContentRow | null>(null);
   protected readonly deleting = signal(false);
 
@@ -78,6 +90,29 @@ export class PageContentList implements OnInit {
     }));
   };
 
+  protected isGroupOpen(name: string): boolean {
+    if (this.search().trim()) return true;
+    return this.openGroups().has(name);
+  }
+
+  protected toggleGroup(name: string): void {
+    const next = new Set(this.openGroups());
+    if (next.has(name)) next.delete(name);
+    else next.add(name);
+    this.openGroups.set(next);
+  }
+
+  protected groupSummary(rows: PageContentRow[]): string {
+    const published = rows.filter((r) => r.configured && r.isPublished).length;
+    const drafts = rows.filter((r) => r.configured && !r.isPublished).length;
+    const defaults = rows.filter((r) => !r.configured).length;
+    const parts: string[] = [];
+    if (published) parts.push(published + ' published');
+    if (drafts) parts.push(drafts + ' draft');
+    if (defaults) parts.push(defaults + ' default');
+    return parts.join(' · ');
+  }
+
   async ngOnInit(): Promise<void> {
     await this.load();
     this.restoreScrollPosition();
@@ -104,7 +139,10 @@ export class PageContentList implements OnInit {
         ...Object.keys(CONTENT_PAGES),
       ]);
       const custom = records
-        .filter((record) => !knownSlugs.has(record.page_slug))
+        .filter(
+          (record) =>
+            !knownSlugs.has(record.page_slug) && !RETIRED_SLUGS.has(record.page_slug),
+        )
         .map((record) =>
           this.toRow(record.page_slug, record.page_slug, 'content', record),
         );
